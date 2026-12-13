@@ -66,6 +66,18 @@ export default function ItemCard({ item }: ItemCardProps) {
             </div>
           )}
 
+          {/* placeholder when the bar has no photo yet */}
+          {!imageProps && (
+            <div className="w-full h-full flex flex-col items-center justify-center gap-1 p-4 text-center bg-gradient-to-br from-amber-50 to-orange-100 dark:from-amber-950/60 dark:to-orange-900/40">
+              <span className="text-lg font-semibold text-amber-950 dark:text-amber-100 line-clamp-2">
+                {item.name}
+              </span>
+              <span className="text-xs text-amber-900/70 dark:text-amber-200/70">
+                {[item.categories?.[0]?.name, item.zone].filter(Boolean).join(" · ")}
+              </span>
+            </div>
+          )}
+
           {item.link ? (
             <Link
               href={itemLink}

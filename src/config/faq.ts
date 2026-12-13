@@ -3,39 +3,28 @@ import { siteConfig } from "./site";
 
 export const faqConfig: FAQConfig = {
   items: [
-  {
-    id: "item-1",
-    question: "Is it free to submit my product?",
-    answer:
-      "Yes, it is. \nYou can submit your product for free to get 3 dofollow links to boost your SEO. \nHowever, the free plan has limitations:\n" +
-      "- Reviewed and listed within 72 hours\n" +
-      "- Requires a backlink to our site\n" +
-      "- No customer support",
-  },
-  {
-    id: "item-2",
-    question: "What are the benefits of the Pro plan?",
-    answer:
-      "The Pro plan offers several benefits:\n" +
-      "- At least 3 dofollow links\n" +
-      "- Immediate listing, or publish it whenever you want\n" +
-      "- Permanent links with no backlink requirement\n" +
-      "- Featured in listings with an award icon\n" +
-      "- Promotion through our social media and newsletters\n" +
-      "- Premium customer support",
-  },
-  {
-    id: "item-3",
-    question:
-      "The differences between Free and Pro plans?",
-    answer:
-      "Free plan submissions are reviewed and listed within 72 hours, a backlink to our site is required. \nWhile Pro plan submissions are included immediately, no backlink is required. \nBoth plans can be launched whenever you want and update product information anytime.",
-  },
-  {
-    id: "item-4",
-    question: "Do I need to provide a backlink for my listing?",
-    answer:
-      `For the Free plan, a backlink to our site is required. \nThe backlink is <a href='${siteConfig.url}' class='underline text-primary' title='${siteConfig.name}'>${siteConfig.url}</a>. \nHowever, if you choose the Pro plan, you get a permanent link without any backlink requirement.`,
+    {
+      id: "item-1",
+      question: "Il mio bar è già nella guida: cosa devo fare?",
+      answer:
+        'Apri la scheda del tuo locale e clicca su "Rivendica la scheda". È gratis. Ti chiamiamo al numero del locale per verificare che sei il titolare e poi puoi aggiornare foto, orari e menu.',
+    },
+    {
+      id: "item-2",
+      question: "Il mio bar non c'è: come lo aggiungo?",
+      answer:
+        'Registrati e usa "Aggiungi" per inviare la scheda. La controlliamo e la pubblichiamo gratis.',
+    },
+    {
+      id: "item-3",
+      question: "Cosa include il piano In evidenza?",
+      answer:
+        "Il badge In evidenza, la posizione in cima alle liste e nella home, foto e menu, e la segnalazione sui nostri social e nella newsletter.",
+    },
+    {
+      id: "item-4",
+      question: "Ho trovato un'informazione sbagliata",
+      answer: `Scrivici a <a href='mailto:${siteConfig.mail}' class='underline text-primary'>${siteConfig.mail}</a> e la correggiamo. I dati arrivano da fonti pubbliche e possono cambiare, soprattutto per i locali stagionali.`,
     },
   ],
 };

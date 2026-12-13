@@ -272,6 +272,32 @@ export type Tag = {
   description?: string;
 };
 
+export type ClaimRequest = {
+  _id: string;
+  _type: "claimRequest";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  item?: {
+    _ref: string;
+    _type: "reference";
+    _weak?: boolean;
+    [internalGroqTypeReferenceTo]?: "item";
+  };
+  user?: {
+    _ref: string;
+    _type: "reference";
+    _weak?: boolean;
+    [internalGroqTypeReferenceTo]?: "user";
+  };
+  contactName?: string;
+  role?: string;
+  phone?: string;
+  email?: string;
+  message?: string;
+  status?: "pending" | "approved" | "rejected";
+};
+
 export type Item = {
   _id: string;
   _type: "item";
@@ -281,6 +307,18 @@ export type Item = {
   name?: string;
   slug?: Slug;
   featured?: boolean;
+  address?: string;
+  zone?: "Centro storico" | "Centro" | "Costa sud" | "Costa nord" | "Contrade e dintorni";
+  phone?: string;
+  location?: Geopoint;
+  openingHours?: string;
+  instagram?: string;
+  facebook?: string;
+  googleMapsUrl?: string;
+  venueStatus?: "attivo" | "da_verificare" | "temporaneamente_chiuso" | "chiuso";
+  claimed?: boolean;
+  sources?: Array<string>;
+  stripeSubscriptionId?: string;
   link?: string;
   affiliateLink?: string;
   description?: string;
@@ -507,7 +545,7 @@ export type Slug = {
   source?: string;
 };
 
-export type AllSanitySchemaTypes = SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityFileAsset | Geopoint | BlockContent | Settings | PasswordResetToken | VerificationToken | Page | BlogCategory | BlogPost | Collection | Category | Group | Tag | Item | Order | SanityImageCrop | SanityImageHotspot | SanityImageAsset | SanityAssetSourceData | SanityImageMetadata | User | Account | Code | Markdown | MediaTag | Slug;
+export type AllSanitySchemaTypes = SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityFileAsset | Geopoint | BlockContent | Settings | PasswordResetToken | VerificationToken | Page | BlogCategory | BlogPost | Collection | Category | Group | Tag | Item | ClaimRequest | Order | SanityImageCrop | SanityImageHotspot | SanityImageAsset | SanityAssetSourceData | SanityImageMetadata | User | Account | Code | Markdown | MediaTag | Slug;
 export declare const internalGroqTypeReferenceTo: unique symbol;
 // Source: src/sanity/lib/queries.ts
 // Variable: itemByIdQuery
@@ -525,6 +563,16 @@ export type ItemByIdQueryResult = {
   sponsorEndDate: string | null;
   note: string | null;
   featured: boolean | null;
+  address: string | null;
+  zone: "Centro storico" | "Centro" | "Costa sud" | "Costa nord" | "Contrade e dintorni" | null;
+  phone: string | null;
+  location: Geopoint | null;
+  openingHours: string | null;
+  instagram: string | null;
+  facebook: string | null;
+  googleMapsUrl: string | null;
+  venueStatus: "attivo" | "da_verificare" | "temporaneamente_chiuso" | "chiuso" | null;
+  claimed: boolean | null;
   icon: {
     asset?: {
       _ref: string;
@@ -653,6 +701,16 @@ export type ItemInfoBySlugQueryResult = {
   sponsorEndDate: string | null;
   note: string | null;
   featured: boolean | null;
+  address: string | null;
+  zone: "Centro storico" | "Centro" | "Costa sud" | "Costa nord" | "Contrade e dintorni" | null;
+  phone: string | null;
+  location: Geopoint | null;
+  openingHours: string | null;
+  instagram: string | null;
+  facebook: string | null;
+  googleMapsUrl: string | null;
+  venueStatus: "attivo" | "da_verificare" | "temporaneamente_chiuso" | "chiuso" | null;
+  claimed: boolean | null;
   icon: {
     asset?: {
       _ref: string;
@@ -781,6 +839,16 @@ export type ItemFullInfoByIdQueryResult = {
   sponsorEndDate: string | null;
   note: string | null;
   featured: boolean | null;
+  address: string | null;
+  zone: "Centro storico" | "Centro" | "Costa sud" | "Costa nord" | "Contrade e dintorni" | null;
+  phone: string | null;
+  location: Geopoint | null;
+  openingHours: string | null;
+  instagram: string | null;
+  facebook: string | null;
+  googleMapsUrl: string | null;
+  venueStatus: "attivo" | "da_verificare" | "temporaneamente_chiuso" | "chiuso" | null;
+  claimed: boolean | null;
   icon: {
     asset?: {
       _ref: string;
@@ -912,6 +980,16 @@ export type ItemFullInfoBySlugQueryResult = {
     sponsorEndDate: string | null;
     note: string | null;
     featured: boolean | null;
+    address: string | null;
+    zone: "Centro storico" | "Centro" | "Costa sud" | "Costa nord" | "Contrade e dintorni" | null;
+    phone: string | null;
+    location: Geopoint | null;
+    openingHours: string | null;
+    instagram: string | null;
+    facebook: string | null;
+    googleMapsUrl: string | null;
+    venueStatus: "attivo" | "da_verificare" | "temporaneamente_chiuso" | "chiuso" | null;
+    claimed: boolean | null;
     icon: {
       asset?: {
         _ref: string;
@@ -1037,6 +1115,16 @@ export type ItemFullInfoBySlugQueryResult = {
   sponsorEndDate: string | null;
   note: string | null;
   featured: boolean | null;
+  address: string | null;
+  zone: "Centro storico" | "Centro" | "Costa sud" | "Costa nord" | "Contrade e dintorni" | null;
+  phone: string | null;
+  location: Geopoint | null;
+  openingHours: string | null;
+  instagram: string | null;
+  facebook: string | null;
+  googleMapsUrl: string | null;
+  venueStatus: "attivo" | "da_verificare" | "temporaneamente_chiuso" | "chiuso" | null;
+  claimed: boolean | null;
   icon: {
     asset?: {
       _ref: string;
@@ -1165,6 +1253,16 @@ export type ItemListQueryResult = Array<{
   sponsorEndDate: string | null;
   note: string | null;
   featured: boolean | null;
+  address: string | null;
+  zone: "Centro storico" | "Centro" | "Costa sud" | "Costa nord" | "Contrade e dintorni" | null;
+  phone: string | null;
+  location: Geopoint | null;
+  openingHours: string | null;
+  instagram: string | null;
+  facebook: string | null;
+  googleMapsUrl: string | null;
+  venueStatus: "attivo" | "da_verificare" | "temporaneamente_chiuso" | "chiuso" | null;
+  claimed: boolean | null;
   icon: {
     asset?: {
       _ref: string;
@@ -1293,6 +1391,16 @@ export type SponsorItemListQueryResult = Array<{
   sponsorEndDate: string | null;
   note: string | null;
   featured: boolean | null;
+  address: string | null;
+  zone: "Centro storico" | "Centro" | "Costa sud" | "Costa nord" | "Contrade e dintorni" | null;
+  phone: string | null;
+  location: Geopoint | null;
+  openingHours: string | null;
+  instagram: string | null;
+  facebook: string | null;
+  googleMapsUrl: string | null;
+  venueStatus: "attivo" | "da_verificare" | "temporaneamente_chiuso" | "chiuso" | null;
+  claimed: boolean | null;
   icon: {
     asset?: {
       _ref: string;
@@ -1421,6 +1529,16 @@ export type ItemListOfFeaturedQueryResult = Array<{
   sponsorEndDate: string | null;
   note: string | null;
   featured: boolean | null;
+  address: string | null;
+  zone: "Centro storico" | "Centro" | "Costa sud" | "Costa nord" | "Contrade e dintorni" | null;
+  phone: string | null;
+  location: Geopoint | null;
+  openingHours: string | null;
+  instagram: string | null;
+  facebook: string | null;
+  googleMapsUrl: string | null;
+  venueStatus: "attivo" | "da_verificare" | "temporaneamente_chiuso" | "chiuso" | null;
+  claimed: boolean | null;
   icon: {
     asset?: {
       _ref: string;
@@ -1549,6 +1667,16 @@ export type ItemListOfLatestQueryResult = Array<{
   sponsorEndDate: string | null;
   note: string | null;
   featured: boolean | null;
+  address: string | null;
+  zone: "Centro storico" | "Centro" | "Costa sud" | "Costa nord" | "Contrade e dintorni" | null;
+  phone: string | null;
+  location: Geopoint | null;
+  openingHours: string | null;
+  instagram: string | null;
+  facebook: string | null;
+  googleMapsUrl: string | null;
+  venueStatus: "attivo" | "da_verificare" | "temporaneamente_chiuso" | "chiuso" | null;
+  claimed: boolean | null;
   icon: {
     asset?: {
       _ref: string;
@@ -1823,6 +1951,16 @@ export type SubmissionListQueryResult = Array<{
   sponsorEndDate: string | null;
   note: string | null;
   featured: boolean | null;
+  address: string | null;
+  zone: "Centro storico" | "Centro" | "Costa sud" | "Costa nord" | "Contrade e dintorni" | null;
+  phone: string | null;
+  location: Geopoint | null;
+  openingHours: string | null;
+  instagram: string | null;
+  facebook: string | null;
+  googleMapsUrl: string | null;
+  venueStatus: "attivo" | "da_verificare" | "temporaneamente_chiuso" | "chiuso" | null;
+  claimed: boolean | null;
   icon: {
     asset?: {
       _ref: string;
@@ -2019,6 +2157,16 @@ export type BlogPostQueryResult = {
     slug: Slug | null;
     excerpt: string | null;
     featured: boolean | null;
+    address: string | null;
+    zone: "Centro storico" | "Centro" | "Costa sud" | "Costa nord" | "Contrade e dintorni" | null;
+    phone: string | null;
+    location: Geopoint | null;
+    openingHours: string | null;
+    instagram: string | null;
+    facebook: string | null;
+    googleMapsUrl: string | null;
+    venueStatus: "attivo" | "da_verificare" | "temporaneamente_chiuso" | "chiuso" | null;
+    claimed: boolean | null;
     image: {
       asset?: {
         _ref: string;
@@ -2117,6 +2265,16 @@ export type BlogPostQueryResult = {
   slug: Slug | null;
   excerpt: string | null;
   featured: boolean | null;
+  address: string | null;
+  zone: "Centro storico" | "Centro" | "Costa sud" | "Costa nord" | "Contrade e dintorni" | null;
+  phone: string | null;
+  location: Geopoint | null;
+  openingHours: string | null;
+  instagram: string | null;
+  facebook: string | null;
+  googleMapsUrl: string | null;
+  venueStatus: "attivo" | "da_verificare" | "temporaneamente_chiuso" | "chiuso" | null;
+  claimed: boolean | null;
   image: {
     asset?: {
       _ref: string;
@@ -2174,6 +2332,16 @@ export type BlogPostMetadataQueryResult = {
   slug: Slug | null;
   excerpt: string | null;
   featured: boolean | null;
+  address: string | null;
+  zone: "Centro storico" | "Centro" | "Costa sud" | "Costa nord" | "Contrade e dintorni" | null;
+  phone: string | null;
+  location: Geopoint | null;
+  openingHours: string | null;
+  instagram: string | null;
+  facebook: string | null;
+  googleMapsUrl: string | null;
+  venueStatus: "attivo" | "da_verificare" | "temporaneamente_chiuso" | "chiuso" | null;
+  claimed: boolean | null;
   image: {
     asset?: {
       _ref: string;
@@ -2231,6 +2399,16 @@ export type BlogPostListQueryResult = Array<{
   slug: Slug | null;
   excerpt: string | null;
   featured: boolean | null;
+  address: string | null;
+  zone: "Centro storico" | "Centro" | "Costa sud" | "Costa nord" | "Contrade e dintorni" | null;
+  phone: string | null;
+  location: Geopoint | null;
+  openingHours: string | null;
+  instagram: string | null;
+  facebook: string | null;
+  googleMapsUrl: string | null;
+  venueStatus: "attivo" | "da_verificare" | "temporaneamente_chiuso" | "chiuso" | null;
+  claimed: boolean | null;
   image: {
     asset?: {
       _ref: string;
@@ -2288,6 +2466,16 @@ export type BlogPostListOfLatestQueryResult = Array<{
   slug: Slug | null;
   excerpt: string | null;
   featured: boolean | null;
+  address: string | null;
+  zone: "Centro storico" | "Centro" | "Costa sud" | "Costa nord" | "Contrade e dintorni" | null;
+  phone: string | null;
+  location: Geopoint | null;
+  openingHours: string | null;
+  instagram: string | null;
+  facebook: string | null;
+  googleMapsUrl: string | null;
+  venueStatus: "attivo" | "da_verificare" | "temporaneamente_chiuso" | "chiuso" | null;
+  claimed: boolean | null;
   image: {
     asset?: {
       _ref: string;

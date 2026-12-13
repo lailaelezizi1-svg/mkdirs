@@ -34,6 +34,8 @@
     "item:update": "tsx scripts/batch-item.ts update",
     "item:fetch": "tsx scripts/batch-item.ts fetch",
     "batch": "tsx scripts/batch-all.ts",
+    "bar:data": "python3 data/build_bar_monopoli.py",
+    "bar:import": "tsx scripts/import-bar-monopoli.ts",
     "batch:remove": "tsx scripts/batch-all.ts remove",
     "batch:import": "tsx scripts/batch-all.ts import",
     "batch:update": "tsx scripts/batch-all.ts update"

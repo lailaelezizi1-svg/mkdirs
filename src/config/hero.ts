@@ -2,14 +2,14 @@ import type { HeroConfig } from "@/types";
 
 export const heroConfig: HeroConfig = {
   title: {
-    first: "The Best",
-    second: "Directory Website Template",
+    first: "Tutti i bar di",
+    second: "Monopoli",
   },
   subtitle:
-    "This is a demo directory website built with Mkdirs",
+    "Colazione, aperitivo, cocktail sul porto o un drink in spiaggia: trova il bar giusto con indirizzo, orari e indicazioni.",
   label: {
-    text: "Introducing Mkdirs on",
-    href: "https://x.com/javayhu",
-    icon: "twitter",
+    text: "Hai un bar? Rivendica la tua scheda",
+    href: "/pricing",
+    icon: "pricing",
   },
 };
