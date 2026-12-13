@@ -318,6 +318,7 @@ export type Item = {
   venueStatus?: "attivo" | "da_verificare" | "temporaneamente_chiuso" | "chiuso";
   claimed?: boolean;
   sources?: Array<string>;
+  stripeSubscriptionId?: string;
   link?: string;
   affiliateLink?: string;
   description?: string;

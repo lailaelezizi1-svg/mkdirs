@@ -367,6 +367,14 @@ export default defineType({
       // readOnly: true,
     }),
     defineField({
+      name: "stripeSubscriptionId",
+      title: "Stripe Subscription ID",
+      description: "Abbonamento Stripe del piano In evidenza o Sponsor",
+      type: "string",
+      group: "status",
+      readOnly: true,
+    }),
+    defineField({
       name: "forceHidden",
       title: "Force Hidden",
       description: "If the item is force hidden, it will not be displayed regardless of the status. It's helpful when you want to hide an item temporarily.",

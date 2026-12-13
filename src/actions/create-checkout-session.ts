@@ -89,39 +89,47 @@ export async function createCheckoutSession(
       }
 
       // 4. create stripe checkout session
-      console.log(
-        "Creating Stripe checkout session:",
-        {
-          customerId: stripeCustomerId,
-          priceId,
-          userId: user.id,
-          itemId,
-        }
-      );
+      console.log("Creating Stripe checkout session:", {
+        customerId: stripeCustomerId,
+        priceId,
+        userId: user.id,
+        itemId,
+      });
       // TODO: optimize the success and cancel urls with sessionId!!!
       const successUrl = absoluteUrl(`/publish/${itemId}?pay=success`);
       const cancelUrl = absoluteUrl(`/payment/${itemId}?pay=failed`);
+      // Plans are recurring (In evidenza monthly, Sponsor weekly), so use a
+      // subscription: Stripe Billing renews it and the webhook keeps the item
+      // featured only while the subscription is active.
+      const metadata = {
+        userId: user.id,
+        itemId: itemId,
+        priceId: priceId,
+        pricePlan: pricePlan,
+      };
       const stripeSession = await stripe.checkout.sessions.create({
         customer: stripeCustomerId,
-        mode: "payment",
+        mode: "subscription",
         line_items: [
           {
             price: priceId,
             quantity: 1,
           },
         ],
-        metadata: {
-          userId: user.id,
-          itemId: itemId,
-          priceId: priceId,
-          pricePlan: pricePlan,
-        },
+        metadata,
+        subscription_data: { metadata },
         success_url: successUrl,
         cancel_url: cancelUrl,
         // do not limit to card, allow other payment methods
         // payment_method_types: ["card"],
-        billing_address_collection: "auto",
-        // allow promotion codes if you need
+        billing_address_collection: "required",
+        // bars are businesses: let them add their VAT number (Partita IVA)
+        tax_id_collection: { enabled: true },
+        customer_update: { address: "auto", name: "auto" },
+        // Stripe Tax: turn on once tax registrations are set in the Dashboard
+        automatic_tax: {
+          enabled: process.env.STRIPE_AUTOMATIC_TAX === "true",
+        },
         allow_promotion_codes: true,
       });
 

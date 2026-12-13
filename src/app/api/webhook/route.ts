@@ -105,6 +105,7 @@ export async function POST(req: Request) {
             _type: "reference",
             _ref: result._id,
           },
+          ...(await subscriptionFields(session, pricePlan)),
         })
         .commit();
 
@@ -129,5 +130,83 @@ export async function POST(req: Request) {
     }
   }
 
+  // renewal: keep the sponsor slot running until the new period end
+  if (event.type === "invoice.paid") {
+    const invoice = event.data.object as Stripe.Invoice;
+    if (
+      invoice.subscription &&
+      invoice.billing_reason === "subscription_cycle"
+    ) {
+      const subscription = await stripe.subscriptions.retrieve(
+        invoice.subscription as string,
+      );
+      const itemId = subscription.metadata?.itemId;
+      if (itemId) {
+        await sanityClient
+          .patch(itemId)
+          .set({
+            paid: true,
+            featured: true,
+            ...(subscription.metadata?.pricePlan === PricePlans.SPONSOR && {
+              sponsorEndDate: new Date(
+                subscription.current_period_end * 1000,
+              ).toISOString(),
+            }),
+          })
+          .commit();
+        console.log(`invoice.paid, renewed item ${itemId}`);
+      }
+    }
+  }
+
+  // cancelled or unpaid: the bar goes back to the free listing
+  if (
+    event.type === "customer.subscription.deleted" ||
+    event.type === "customer.subscription.updated"
+  ) {
+    const subscription = event.data.object as Stripe.Subscription;
+    const ended = ["canceled", "unpaid", "incomplete_expired"].includes(
+      subscription.status,
+    );
+    const itemId = subscription.metadata?.itemId;
+    if (itemId && (event.type === "customer.subscription.deleted" || ended)) {
+      await sanityClient
+        .patch(itemId)
+        .set({
+          paid: false,
+          featured: false,
+          sponsor: false,
+          pricePlan: PricePlans.FREE,
+          sponsorEndDate: new Date().toISOString(),
+        })
+        .commit();
+      console.log(`${event.type}, item ${itemId} back to free plan`);
+    }
+  }
+
   return new Response(null, { status: 200 });
+}
+
+/**
+ * For subscription checkouts: remember the subscription and, for sponsors,
+ * open the sponsor window (the sponsor list only shows items between
+ * sponsorStartDate and sponsorEndDate).
+ */
+async function subscriptionFields(
+  session: Stripe.Checkout.Session,
+  pricePlan: string | undefined,
+) {
+  if (!session.subscription) return {};
+  const subscription = await stripe.subscriptions.retrieve(
+    session.subscription as string,
+  );
+  return {
+    stripeSubscriptionId: subscription.id,
+    ...(pricePlan === PricePlans.SPONSOR && {
+      sponsorStartDate: new Date().toISOString(),
+      sponsorEndDate: new Date(
+        subscription.current_period_end * 1000,
+      ).toISOString(),
+    }),
+  };
 }

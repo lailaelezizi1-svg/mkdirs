@@ -7,6 +7,8 @@ import type { PriceConfig } from "@/types";
  * - Pro: "In evidenza" (badge, in cima alle liste, foto e menu)
  * - Sponsor: spazio sponsor su quasi tutte le pagine
  *
+ * Su Stripe creali come prezzi ricorrenti (mensile per Pro, settimanale per
+ * Sponsor): il checkout usa mode "subscription".
  * I prezzi mostrati qui devono corrispondere ai prezzi creati su Stripe
  * (NEXT_PUBLIC_STRIPE_PRO_PRICE_ID / NEXT_PUBLIC_STRIPE_SPONSOR_PRICE_ID).
  */
@@ -40,7 +42,7 @@ export const priceConfig: PriceConfig = {
       ],
       limitations: [],
       price: 19,
-      priceSuffix: "",
+      priceSuffix: "/ mese",
       stripePriceId: process.env.NEXT_PUBLIC_STRIPE_PRO_PRICE_ID,
     },
     {
