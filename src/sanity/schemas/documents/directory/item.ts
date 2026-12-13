@@ -16,6 +16,10 @@ export default defineType({
       name: "sponsor",
       title: "Sponsor",
     },
+    {
+      name: "venue",
+      title: "Locale",
+    },
   ],
   fields: [
     defineField({
@@ -153,6 +157,92 @@ export default defineType({
           },
         },
       ],
+    }),
+    // local venue fields (bar directory)
+    defineField({
+      name: "address",
+      title: "Indirizzo",
+      type: "string",
+      group: "venue",
+    }),
+    defineField({
+      name: "zone",
+      title: "Zona",
+      type: "string",
+      group: "venue",
+      options: {
+        list: ["Centro storico", "Centro", "Costa sud", "Costa nord", "Contrade e dintorni"],
+      },
+    }),
+    defineField({
+      name: "phone",
+      title: "Telefono",
+      type: "string",
+      group: "venue",
+    }),
+    defineField({
+      name: "location",
+      title: "Posizione",
+      description: "Latitudine e longitudine del locale",
+      type: "geopoint",
+      group: "venue",
+    }),
+    defineField({
+      name: "openingHours",
+      title: "Orari",
+      description: "Formato OpenStreetMap, es. Mo-Su 06:00-23:00",
+      type: "string",
+      group: "venue",
+    }),
+    defineField({
+      name: "instagram",
+      title: "Instagram",
+      type: "url",
+      group: "venue",
+    }),
+    defineField({
+      name: "facebook",
+      title: "Facebook",
+      type: "url",
+      group: "venue",
+    }),
+    defineField({
+      name: "googleMapsUrl",
+      title: "Link Google Maps",
+      type: "url",
+      group: "venue",
+    }),
+    defineField({
+      name: "venueStatus",
+      title: "Stato del locale",
+      type: "string",
+      group: "venue",
+      initialValue: "attivo",
+      options: {
+        list: [
+          { title: "Attivo", value: "attivo" },
+          { title: "Da verificare", value: "da_verificare" },
+          { title: "Temporaneamente chiuso", value: "temporaneamente_chiuso" },
+          { title: "Chiuso", value: "chiuso" },
+        ],
+        layout: "radio",
+      },
+    }),
+    defineField({
+      name: "claimed",
+      title: "Scheda rivendicata",
+      description: "Il titolare ha verificato la scheda",
+      type: "boolean",
+      group: "venue",
+      initialValue: false,
+    }),
+    defineField({
+      name: "sources",
+      title: "Fonti dei dati",
+      description: "Da dove arrivano i dati (non mostrato al pubblico)",
+      type: "array",
+      of: [{ type: "string" }],
+      group: "venue",
     }),
     // publish related fields
     defineField({

@@ -208,3 +208,16 @@ export const ogImageSchema = z.object({
   type: z.string().optional(),
   mode: z.enum(["light", "dark"]).default("light"),
 });
+
+/**
+ * Rivendica la tua scheda (claim listing)
+ */
+export const ClaimSchema = z.object({
+  itemId: z.string().min(1),
+  contactName: z.string().min(2, { message: "Inserisci il tuo nome" }).max(80),
+  role: z.string().max(60).optional(),
+  phone: z.string().min(6, { message: "Inserisci un numero di telefono" }).max(30),
+  email: z.string().email({ message: "Email non valida" }),
+  message: z.string().max(1000).optional(),
+});
+export type ClaimFormData = z.infer<typeof ClaimSchema>;

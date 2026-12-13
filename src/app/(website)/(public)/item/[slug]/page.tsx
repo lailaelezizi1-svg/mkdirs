@@ -2,6 +2,7 @@ import ItemBreadCrumb from "@/components/item/item-bread-crumb";
 import SponsorItemCard from "@/components/item/item-card-sponsor";
 import ItemCustomMdx from "@/components/item/item-custom-mdx";
 import ItemGrid from "@/components/item/item-grid";
+import { VenueInfo } from "@/components/venue/venue-info";
 import BackButton from "@/components/shared/back-button";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Button } from "@/components/ui/button";
@@ -140,7 +141,7 @@ export default async function ItemPage({ params }: ItemPageProps) {
                 className="flex items-center justify-center space-x-2"
               >
                 <GlobeIcon className="w-4 h-4 icon-scale" />
-                <span>Visit Website</span>
+                <span>Sito web</span>
               </Link>
             </Button>
           </div>
@@ -178,7 +179,7 @@ export default async function ItemPage({ params }: ItemPageProps) {
                   className="text-white text-lg font-semibold 
                     opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                 >
-                  Visit Website
+                  Sito web
                 </span>
               </div>
             </Link>
@@ -192,7 +193,7 @@ export default async function ItemPage({ params }: ItemPageProps) {
         <div className="lg:col-span-3 flex flex-col">
           {/* Detailed content */}
           <div className="bg-muted/50 rounded-lg p-6 mr-0 lg:mr-8">
-            <h2 className="text-lg font-semibold mb-4">Introduction</h2>
+            <h2 className="text-lg font-semibold mb-4">Descrizione</h2>
             <ItemCustomMdx source={item.introduction} />
           </div>
 
@@ -205,13 +206,16 @@ export default async function ItemPage({ params }: ItemPageProps) {
         <div className="lg:col-span-2">
           <div className="flex flex-col space-y-8">
             <div className="flex flex-col space-y-4">
+              {/* bar: address, hours, phone, directions, claim */}
+              <VenueInfo item={item} />
+
               {/* information */}
               <div className="bg-muted/50 rounded-lg p-6">
-                <h2 className="text-lg font-semibold mb-4">Information</h2>
+                <h2 className="text-lg font-semibold mb-4">Informazioni</h2>
                 <ul className="space-y-4 text-sm">
                 {item.submitter && (
                     <li className="flex justify-between">
-                      <span className="text-muted-foreground">Publisher</span>
+                      <span className="text-muted-foreground">Pubblicato da</span>
                       <div className="flex items-center gap-2">
                         <UserAvatar
                           className="w-5 h-5"
@@ -235,7 +239,7 @@ export default async function ItemPage({ params }: ItemPageProps) {
                   )}
 
                   <li className="flex justify-between space-x-4">
-                    <span className="text-muted-foreground">Website</span>
+                    <span className="text-muted-foreground">Link</span>
                     <Link
                       href={itemLink}
                       target="_blank"
@@ -248,7 +252,7 @@ export default async function ItemPage({ params }: ItemPageProps) {
 
                   <li className="flex justify-between">
                     <span className="text-muted-foreground">
-                      Published date
+                      Pubblicato il
                     </span>
                     <span className="font-medium">{date}</span>
                   </li>
@@ -257,7 +261,7 @@ export default async function ItemPage({ params }: ItemPageProps) {
 
               {/* categories */}
               <div className="bg-muted/50 rounded-lg p-6">
-                <h2 className="text-lg font-semibold mb-4">Categories</h2>
+                <h2 className="text-lg font-semibold mb-4">Categorie</h2>
                 <ul className="flex flex-wrap gap-4">
                   {item.categories?.map((category) => (
                     <li key={category._id}>
@@ -304,7 +308,7 @@ export default async function ItemPage({ params }: ItemPageProps) {
           <div className="flex items-center gap-2">
             <LayoutGridIcon className="w-4 h-4 text-indigo-500" />
             <h2 className="text-lg tracking-wider font-semibold text-gradient_indigo-purple">
-              More Products
+              Altri bar simili
             </h2>
           </div>
 

@@ -107,7 +107,17 @@ export function Footer({ className }: React.HTMLAttributes<HTMLElement>) {
       <div className="border-t py-4">
         <Container className="flex items-center justify-between">
           <span className="text-muted-foreground text-sm">
-            Copyright &copy; {new Date().getFullYear()} All Rights Reserved.
+            Copyright &copy; {new Date().getFullYear()} {siteConfig.name}. Dati
+            in parte da{" "}
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline"
+            >
+              &copy; OpenStreetMap contributors
+            </a>
+            .
           </span>
 
           <div className="flex items-center gap-3">

@@ -3,20 +3,20 @@ import type { FooterConfig } from "@/types";
 export const footerConfig: FooterConfig = {
   links: [
     {
-      title: "Product",
+      title: "Guida",
       items: [
-        { title: "Search", href: "/search" },
-        { title: "Collection", href: "/collection" },
-        { title: "Category", href: "/category" },
+        { title: "Cerca", href: "/search" },
+        { title: "Raccolte", href: "/collection" },
+        { title: "Categorie", href: "/category" },
         { title: "Tag", href: "/tag" },
       ],
     },
     {
-      title: "Resources",
+      title: "Per i locali",
       items: [
         { title: "Blog", href: "/blog" },
-        { title: "Pricing", href: "/pricing" },
-        { title: "Submit", href: "/submit" },
+        { title: "Prezzi", href: "/pricing" },
+        { title: "Aggiungi un bar", href: "/submit" },
         { title: "Studio", href: "/studio", external: true },
       ],
     },
