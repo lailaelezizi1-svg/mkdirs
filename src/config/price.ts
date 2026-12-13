@@ -42,7 +42,7 @@ export const priceConfig: PriceConfig = {
       ],
       limitations: [],
       price: 19,
-      priceSuffix: "/ mese",
+      priceSuffix: "/ mese + IVA",
       stripePriceId: process.env.NEXT_PUBLIC_STRIPE_PRO_PRICE_ID,
     },
     {
@@ -57,7 +57,7 @@ export const priceConfig: PriceConfig = {
       ],
       limitations: [],
       price: 29,
-      priceSuffix: "/ settimana",
+      priceSuffix: "/ settimana + IVA",
       stripePriceId: process.env.NEXT_PUBLIC_STRIPE_SPONSOR_PRICE_ID,
     },
   ],

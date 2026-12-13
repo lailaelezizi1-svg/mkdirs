@@ -10,10 +10,19 @@
    - `STRIPE_API_KEY` = la chiave segreta `sk_test_...` (solo nel `.env` o nelle variabili di Vercel, mai nel codice o in chat).
      La chiave pubblica `pk_...` non serve: il sito usa le pagine di pagamento di Stripe.
    - Webhook verso `https://<tuo-dominio>/api/webhook` con gli eventi `checkout.session.completed`,
-     `invoice.paid`, `customer.subscription.updated`, `customer.subscription.deleted`;
+     `invoice.paid`, `invoice.payment_failed`, `customer.subscription.updated`, `customer.subscription.deleted`;
      il segreto `whsec_...` va in `STRIPE_WEBHOOK_SECRET`. In locale: `stripe listen --forward-to localhost:3000/api/webhook`.
-   - Attiva il **Customer portal** (Impostazioni → Billing) così i bar possono disdire da soli.
+   - Attiva il **Customer portal** (Impostazioni → Billing → Customer portal): storico fatture,
+     aggiornamento carta, disdetta a fine periodo e, se vuoi, cambio piano tra In evidenza e Sponsor.
+   - **Pagamenti non riusciti**: in Billing → Revenue recovery attiva Smart Retries, le email
+     automatiche per carte rifiutate e, a fine tentativi, "annulla l'abbonamento". Il sito tiene
+     la scheda in evidenza finché l'abbonamento è `past_due` e la riporta al piano gratuito quando
+     diventa `canceled` o `unpaid`.
    - **Stripe Tax**: aggiungi la registrazione IVA italiana nel Dashboard, poi `STRIPE_AUTOMATIC_TAX=true`.
+     I prezzi sono IVA esclusa (`tax_behavior: exclusive`, categoria `txcd_20030000` servizi generici):
+     Stripe aggiunge il 22% ai clienti italiani e applica il reverse charge ai clienti UE con partita IVA valida.
+   - **Connect non serve**: i soldi li incassa solo il sito, nessun pagamento va ai bar.
+     Servirebbe solo se un giorno i bar vendessero tramite il sito (prenotazioni, buoni) e tu prendessi una commissione.
    - Se cambi i prezzi su Stripe, aggiorna anche `src/config/price.ts`.
 3. **Resend**: `RESEND_API_KEY`, `RESEND_EMAIL_FROM` e `RESEND_EMAIL_ADMIN`
    (qui arrivano le richieste "Rivendica la scheda").

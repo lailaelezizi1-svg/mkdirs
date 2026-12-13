@@ -63,9 +63,14 @@ export async function createCheckoutSession(
       console.log("item is not paid, redirect to stripe checkout session");
       if (!stripeCustomerId) {
         console.log("creating customer in Stripe and Sanity");
-        const customer = await stripe.customers.create({
-          email: user.email,
-        });
+        // idempotency key: a retried request reuses the same Stripe customer
+        const customer = await stripe.customers.create(
+          {
+            email: user.email,
+            metadata: { userId: user.id },
+          },
+          { idempotencyKey: `customer-${user.id}` },
+        );
         if (!customer) {
           return {
             status: "error",

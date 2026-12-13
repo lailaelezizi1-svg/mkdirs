@@ -130,57 +130,35 @@ export async function POST(req: Request) {
     }
   }
 
-  // renewal: keep the sponsor slot running until the new period end
-  if (event.type === "invoice.paid") {
-    const invoice = event.data.object as Stripe.Invoice;
-    if (
-      invoice.subscription &&
-      invoice.billing_reason === "subscription_cycle"
-    ) {
-      const subscription = await stripe.subscriptions.retrieve(
-        invoice.subscription as string,
-      );
-      const itemId = subscription.metadata?.itemId;
-      if (itemId) {
-        await sanityClient
-          .patch(itemId)
-          .set({
-            paid: true,
-            featured: true,
-            ...(subscription.metadata?.pricePlan === PricePlans.SPONSOR && {
-              sponsorEndDate: new Date(
-                subscription.current_period_end * 1000,
-              ).toISOString(),
-            }),
-          })
-          .commit();
-        console.log(`invoice.paid, renewed item ${itemId}`);
-      }
-    }
-  }
-
-  // cancelled or unpaid: the bar goes back to the free listing
+  // Subscription lifecycle (Stripe Billing). Events can arrive late, twice or
+  // out of order, so never trust the event payload: retrieve the subscription
+  // fresh and sync the item from its current status.
   if (
-    event.type === "customer.subscription.deleted" ||
-    event.type === "customer.subscription.updated"
+    event.type === "invoice.paid" ||
+    event.type === "invoice.payment_failed" ||
+    event.type === "customer.subscription.updated" ||
+    event.type === "customer.subscription.deleted"
   ) {
-    const subscription = event.data.object as Stripe.Subscription;
-    const ended = ["canceled", "unpaid", "incomplete_expired"].includes(
-      subscription.status,
-    );
-    const itemId = subscription.metadata?.itemId;
-    if (itemId && (event.type === "customer.subscription.deleted" || ended)) {
-      await sanityClient
-        .patch(itemId)
-        .set({
-          paid: false,
-          featured: false,
-          sponsor: false,
-          pricePlan: PricePlans.FREE,
-          sponsorEndDate: new Date().toISOString(),
-        })
-        .commit();
-      console.log(`${event.type}, item ${itemId} back to free plan`);
+    const object = event.data.object as Stripe.Invoice | Stripe.Subscription;
+    const subscriptionId =
+      object.object === "invoice"
+        ? (object.subscription as string | null)
+        : object.id;
+    if (subscriptionId) {
+      const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+      if (event.type === "invoice.payment_failed") {
+        // Smart Retries + Stripe's failed-payment emails (Dashboard > Billing >
+        // Revenue recovery) handle dunning; the item stays featured while the
+        // subscription is past_due and drops to free once it is canceled/unpaid.
+        console.log(
+          `invoice.payment_failed, subscription ${subscription.id} is ${subscription.status}`,
+        );
+      }
+      const ok = await syncItemWithSubscription(subscription);
+      if (!ok) {
+        // item not found yet: let Stripe retry
+        return new Response(null, { status: 500 });
+      }
     }
   }
 
@@ -209,4 +187,81 @@ async function subscriptionFields(
       ).toISOString(),
     }),
   };
+}
+
+const ACTIVE_STATUSES: Stripe.Subscription.Status[] = [
+  "active",
+  "trialing",
+  "past_due",
+];
+
+/**
+ * Map a subscription's current status onto the item it pays for.
+ * Idempotent: applying it twice, or after a newer event, gives the same result.
+ */
+async function syncItemWithSubscription(subscription: Stripe.Subscription) {
+  const itemId = subscription.metadata?.itemId;
+  if (!itemId) return true; // not one of ours
+  const item = await sanityClient.getDocument(itemId);
+  if (!item) return false;
+  // a newer subscription for the same item wins over an old one
+  if (
+    item.stripeSubscriptionId &&
+    item.stripeSubscriptionId !== subscription.id
+  ) {
+    console.log(
+      `ignoring subscription ${subscription.id}, item ${itemId} uses ${item.stripeSubscriptionId}`,
+    );
+    return true;
+  }
+
+  // the plan can change from the Customer Portal (upgrade / downgrade)
+  const priceId = subscription.items.data[0]?.price.id;
+  const pricePlan =
+    priceId === process.env.NEXT_PUBLIC_STRIPE_SPONSOR_PRICE_ID
+      ? PricePlans.SPONSOR
+      : priceId === process.env.NEXT_PUBLIC_STRIPE_PRO_PRICE_ID
+        ? PricePlans.PRO
+        : subscription.metadata?.pricePlan;
+  const periodEnd = new Date(
+    subscription.current_period_end * 1000,
+  ).toISOString();
+
+  if (ACTIVE_STATUSES.includes(subscription.status)) {
+    await sanityClient
+      .patch(itemId)
+      .set({
+        paid: true,
+        featured: true,
+        pricePlan,
+        sponsor: pricePlan === PricePlans.SPONSOR,
+        stripeSubscriptionId: subscription.id,
+        ...(pricePlan === PricePlans.SPONSOR && {
+          sponsorEndDate: periodEnd,
+        }),
+      })
+      .setIfMissing(
+        pricePlan === PricePlans.SPONSOR
+          ? { sponsorStartDate: new Date().toISOString() }
+          : {},
+      )
+      .commit();
+    console.log(`item ${itemId} active on ${pricePlan} until ${periodEnd}`);
+  } else if (
+    ["canceled", "unpaid", "incomplete_expired"].includes(subscription.status)
+  ) {
+    await sanityClient
+      .patch(itemId)
+      .set({
+        paid: false,
+        featured: false,
+        sponsor: false,
+        pricePlan: PricePlans.FREE,
+        sponsorEndDate: new Date().toISOString(),
+      })
+      .commit();
+    console.log(`item ${itemId} back to free plan (${subscription.status})`);
+  }
+  // "incomplete" / "paused": leave the item as it is
+  return true;
 }
